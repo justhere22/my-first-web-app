@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>My First Web App</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1d4ed8, #9333ea);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #111827;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 450px;
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      color: #111827;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+
+    .form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .add-btn {
+      background: #2563eb;
+      color: white;
+    }
+
+    .add-btn:hover {
+      background: #1e40af;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      background: #f3f4f6;
+      margin-bottom: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .task-text {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    .delete-btn {
+      background: #ef4444;
+      color: white;
+      padding: 8px 10px;
+    }
+
+    .delete-btn:hover {
+      background: #b91c1c;
+    }
+
+    .clear-btn {
+      width: 100%;
+      margin-top: 15px;
+      background: #111827;
+      color: white;
+    }
+
+    .clear-btn:hover {
+      background: #000;
+    }
+
+    .counter {
+      text-align: center;
+      color: #6b7280;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <h1>My To-Do App</h1>
+    <p class="subtitle">My first web app made on GitHub</p>
+
+    <form class="form" id="taskForm">
+      <input id="taskInput" type="text" placeholder="Enter a task..." />
+      <button class="add-btn" type="submit">Add</button>
+    </form>
+
+    <ul id="taskList"></ul>
+
+    <button class="clear-btn" id="clearBtn">Clear All</button>
+
+    <p class="counter" id="counter">0 tasks</p>
+  </main>
+
+  <script>
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+    const clearBtn = document.getElementById("clearBtn");
+    const counter = document.getElementById("counter");
+
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.textContent = task.text;
+        span.className = "task-text";
+
+        if (task.completed) {
+          span.classList.add("completed");
+        }
+
+        span.addEventListener("click", () => {
+          tasks[index].completed = !tasks[index].completed;
+          saveTasks();
+          renderTasks();
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+
+        deleteBtn.addEventListener("click", () => {
+          tasks.splice(index, 1);
+          saveTasks();
+          renderTasks();
+        });
+
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      });
+
+      counter.textContent = tasks.length === 1 
+        ? "1 task" 
+        : tasks.length + " tasks";
+    }
+
+    taskForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const taskText = taskInput.value.trim();
+
+      if (taskText === "") {
+        alert("Please type a task first.");
+        return;
+      }
+
+      tasks.push({
+        text: taskText,
+        completed: false
+      });
+
+      taskInput.value = "";
+      saveTasks();
+      renderTasks();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      tasks = [];
+      saveTasks();
+      renderTasks();
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
